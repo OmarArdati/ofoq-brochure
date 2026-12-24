@@ -1,3 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace Nakhlé</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap">
@@ -16,8 +19,8 @@
   --bg:#141413; --surface:#1E1E1D; --ink:#EFEFEB; --muted:#A8A8A2; --line:#34342F; --accent:#A3A98C; --accent-ink:#141413;
   --band:#0C0C0B; --band-ink:#F1F1ED; --band-muted:#A8A8A2; --chip:#262624; --t1:#7C7C78; --t2:#A3A98C; --t3:#EFEFEB; color-scheme:dark}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:400;font-size:16px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;font-size:calc(16px*var(--ts,1));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:400;font-size:1rem;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
 html[dir=rtl] body{font-family:var(--f-ar)}
 img{display:block;max-width:100%}
 a{color:inherit}
@@ -289,11 +292,39 @@ html[data-theme=dark] .pbar i:nth-child(1){background:#EFEFEB}
 .toast.on{opacity:1}
 @media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card .im{height:150px;padding:6px}.card .bd{padding:10px 11px 12px}.card .price{font-size:1rem}.card .meta{font-size:.76rem}.card .row1{flex-direction:column;gap:2px}.card .price small{display:block}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* text size + small screens */
+header.top .ts{display:flex;gap:4px;margin-inline-start:auto}
+header.top nav+.ts{margin-inline-start:0}
+header.top .ts button{border:1px solid var(--line);background:transparent;border-radius:999px;min-width:38px;height:34px;padding:0 8px;font-weight:500;line-height:1}
+header.top .ts button:hover{border-color:var(--accent)}
+header.top .ts button[disabled]{opacity:.35;cursor:default}
+header.top .lang{font-size:13px}#tsm{font-size:13px}#tsp{font-size:16px}
+.tp,.tp *{overflow-wrap:anywhere;min-width:0}
+@media (max-width:900px){header.top .wrap{flex-wrap:wrap;height:auto;min-height:52px;padding-block:8px 0;row-gap:0;gap:8px}
+header.top nav{display:flex;order:5;flex:1 1 100%;margin:0;padding:6px 0 8px;gap:20px;overflow-x:auto;scrollbar-width:none;font-size:14px}
+header.top nav::-webkit-scrollbar{display:none}header.top nav a{padding:4px 0}}
+@media (max-width:900px){header.top .ts{margin-inline-start:auto}header.top .ts+.lang{margin-inline-start:0}}
+@media (max-width:760px){
+  html{font-size:calc(16.5px*var(--ts,1))}
+  .eyebrow,.hero .tag,.card .tb,.card .price small,.card .gt,.lvgrid h4,.mapbox .pl,.mapbox .at,.pcard .bn,.calc label,.calc .ln small,.tp .role,.ths figcaption,.name .k,.cp,.credits div,footer,footer .tag,.small,.card .meta{font-size:.8rem}
+}
+@media (pointer:coarse){.btn{min-height:44px}}
+@media (max-width:760px){
+  .filters{padding:14px;gap:12px}
+  .frow>.fl,.frow>label{flex:0 0 100%;min-width:0!important;margin:0!important}
+  .frow{gap:8px}
+  .chip{padding:.38rem .8rem;font-size:.85rem}
+  #sort{width:100%}
+  header.top .ts button{height:32px;min-width:38px}
+  header.top .lang{padding:4px 12px}
+}
 </style>
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#top" data-go="top" aria-label="Espace Nakhlé"><img class="logo-l" src="img/Ofoq_logo_wordmark_transparent_dark.png" alt="Ofoq Development"><img class="logo-d" src="img/Ofoq_logo_wordmark_transparent_white.png" alt="Ofoq Development"></a>
   <nav id="nav"></nav>
+  <div class="ts" dir="ltr" role="group" aria-label="Text size / حجم الخط"><button id="tsm" type="button" aria-label="Smaller text / خط أصغر">A−</button><button id="tsp" type="button" aria-label="Larger text / خط أكبر">A+</button></div>
   <button class="lang" id="lang" type="button" aria-label="Language"></button>
 </div></header>
 
@@ -627,4 +658,9 @@ document.addEventListener('keydown',e=>{
 function route(){const h=decodeURIComponent((location.hash||'').slice(1));if(byId[h])openU(h,false);else if(st.cur&&!h)closeU();else if(h&&document.getElementById(h)&&!byId[h])goto(h)}
 window.addEventListener('hashchange',route);
 applyStatic();route();
+
+(function(){var K='ofoq_ts',S=[1,1.12,1.25,1.4],i=0;try{var v=parseFloat(localStorage.getItem(K));var j=S.indexOf(v);if(j>=0)i=j}catch(e){}
+function ap(){document.documentElement.style.setProperty('--ts',S[i]);var a=document.getElementById('tsm'),b=document.getElementById('tsp');if(a)a.disabled=i===0;if(b)b.disabled=i===S.length-1}
+function st(d){i=Math.min(S.length-1,Math.max(0,i+d));try{localStorage.setItem(K,S[i])}catch(e){}ap()}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#tsm,#tsp');if(!t||t.disabled)return;st(t.id==='tsp'?1:-1)});ap()})();
 </script>
